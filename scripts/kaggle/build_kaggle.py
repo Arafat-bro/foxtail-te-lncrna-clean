@@ -151,7 +151,7 @@ import os, shutil
 if not os.path.exists(os.path.join(REPO, 'config', 'samples.csv')):
     if os.path.exists(REPO):
         shutil.rmtree(REPO)
-    !git clone -b main https://github.com/Arafat-bro/foxtail-te-lncrna.git $REPO
+    !git clone -b main https://github.com/Arafat-bro/foxtail-te-lncrna-clean.git $REPO
 else:
     print('repo already present, pulling latest')
     %cd $REPO

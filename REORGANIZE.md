@@ -8,7 +8,6 @@ everything else was moved, not deleted.
 
 | Old path | New path |
 |---|---|
-| `SETUP.md` | `docs/SETUP.md` |
 | `colab/COLAB_README.md` | `notebooks/colab/COLAB_README.md` |
 | `colab/Foxtail_TE_lncRNA_Colab.ipynb` | `notebooks/colab/Foxtail_TE_lncRNA_Colab.ipynb` |
 | `kaggle/Foxtail_TE_lncRNA_Kaggle.ipynb` | `notebooks/kaggle/Foxtail_TE_lncRNA_Kaggle.ipynb` |
