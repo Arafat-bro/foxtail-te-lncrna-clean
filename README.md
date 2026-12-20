@@ -1,6 +1,6 @@
 # Transposable element-derived long non-coding RNAs in foxtail millet panicles challenged with *Sclerospora graminicola*
 
-Reanalysis of JG21 and its resistant mutant rdm12. Single author: **Muhammad Sirajuddaula**, Department of Genetics and Plant Breeding, Sher-e-Bangla Agricultural University, Dhaka, Bangladesh. Target journal: *BMC Plant Biology*. No funding was received for this study.
+Reanalysis of JG21 and its resistant mutant rdm12. Single author: **Muhammad Sirajuddaula**, Department of Genetics and Plant Breeding, Sher-e-Bangla Agricultural University, Dhaka, Bangladesh. Target journal: *New Plant Protection*. No funding was received for this study.
 
 ## Overview
 
