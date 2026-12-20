@@ -1,0 +1,58 @@
+# Data directories (all pipeline outputs live under $ROOT; ignore them if the
+# pipeline is ever run inside the repo checkout). Patterns are anchored to the
+# repo root (leading /) so run records under runs/ stay visible: runs/v4/bam/
+# (flagstat) and runs/v4/logs/ (fastp reports) are intentionally committed.
+/raw/
+/trimmed/
+/bam/
+/assembly/
+/lncrna/
+/te/
+/counts/
+/results/
+/figures/
+/pilot/
+/refs/
+/qc/
+/logs/
+/multiqc_data/
+
+# Large data files, wherever they appear
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.sra
+*.bam
+*.bai
+*.sam
+*.ht2
+*.RData
+
+# HISAT2 index and reference FASTA (large; re-downloaded by 00_setup_refs.sh)
+*.fa
+*.fa.gz
+*.fai
+
+# Figure outputs (rebuilt by 09_figures.R)
+*.tiff
+*.tif
+
+# R session files
+.Rhistory
+.RData
+Rplots.pdf
+
+# Environment caches
+.conda/
+__pycache__/
+*.pyc
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+*~
+
+# Small tables (.tsv, .csv, .txt summaries) are NOT ignored: keep them.

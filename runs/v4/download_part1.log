@@ -1,0 +1,13 @@
+05:22:55 progress.csv -> HTTP 200 size 201
+05:22:55 config/run_table.tsv -> HTTP 200 size 5244
+05:22:56 cpat/setaria_hexamer.tsv -> HTTP 200 size 213004
+05:23:22 assembly/JG21_CK_24h_rep3.gtf -> HTTP 200 size 53743762
+05:23:22 assembly/JG21_CK_24h_rep1.gtf -> HTTP 200 size 55186256
+05:23:22 assembly/JG21_CK_12h_rep1.gtf -> HTTP 200 size 55354640
+05:23:22 assembly/JG21_CK_12h_rep3.gtf -> HTTP 200 size 54492844
+05:23:22 assembly/JG21_CK_24h_rep2.gtf -> HTTP 200 size 54747710
+05:23:23 assembly/JG21_CK_12h_rep2.gtf -> HTTP 200 size 56740229
+05:23:36 assembly/rdm12_CK_12h_rep3.gtf -> HTTP 200 size 55568246
+05:23:37 assembly/rdm12_CK_12h_rep1.gtf -> HTTP 200 size 56882848
+05:23:39 assembly/rdm12_CK_12h_rep2.gtf -> HTTP 200 size 55709133
+DONE signed_urls_part1.tsv

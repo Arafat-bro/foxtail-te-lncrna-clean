@@ -1,0 +1,16 @@
+name: foxtail-align
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.11
+  - sra-tools
+  - fastp=0.23.2
+  - hisat2=2.2.1
+  - samtools
+  - stringtie
+  - gffcompare
+  - subread=2.0.3
+  - bedtools
+  - multiqc
