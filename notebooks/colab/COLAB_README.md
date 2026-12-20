@@ -6,7 +6,7 @@ Run the analysis in Google Colab instead of WSL2. The notebook is
 ## How to open it
 
 - **From GitHub:** open
-  https://colab.research.google.com/github/Arafat-bro/foxtail-te-lncrna/blob/main/notebooks/colab/Foxtail_TE_lncRNA_Colab.ipynb
+  https://colab.research.google.com/github/Arafat-bro/foxtail-te-lncrna-clean/blob/master/notebooks/colab/Foxtail_TE_lncRNA_Colab.ipynb
   (or open the repo on GitHub and click "Open in Colab" at the top of the notebook).
 - **From Drive:** upload the `.ipynb` file to Google Drive, right-click it,
   choose "Open with" and pick Google Colaboratory.
