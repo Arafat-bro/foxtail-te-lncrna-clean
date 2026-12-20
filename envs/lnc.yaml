@@ -1,0 +1,12 @@
+name: foxtail-lnc
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.11
+  - cpc2
+  - feelnc
+  - plek
+  - bedtools
+  - samtools

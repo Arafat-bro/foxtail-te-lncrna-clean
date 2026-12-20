@@ -1,0 +1,20 @@
+category	item	n	denominator	percent
+All candidates	DE TE-lncRNA union candidates	27	27	100.0
+Distance to nearest protein-coding gene	Overlapping (distance = 0 bp)	8	27	29.6
+Distance to nearest protein-coding gene	>0 to <=1,000 bp	4	27	14.8
+Distance to nearest protein-coding gene	>1,000 to <10,000 bp	6	27	22.2
+Distance to nearest protein-coding gene	>=10,000 bp (not a cis-proximity candidate)	9	27	33.3
+Cis-proximity eligibility (<10 kb)	Cis-proximity candidate	18	27	66.7
+Cis-proximity eligibility (<10 kb)	Not a cis-proximity candidate	9	27	33.3
+Among cis-proximity candidates (n = 18)	Defense-related neighbour by product name	3	18	16.7
+Among cis-proximity candidates (n = 18)	Neighbour product not retrieved (defense unknown)	0	18	0.0
+Among cis-proximity candidates (n = 18)	Overlapping neighbour	8	18	44.4
+Neighbour product name	Retrieved	27	27	100.0
+Neighbour product name	Not retrieved	0	27	0.0
+Relative position of neighbour	upstream_of_lncRNA	11	27	40.7
+Relative position of neighbour	overlapping	8	27	29.6
+Relative position of neighbour	downstream_of_lncRNA	8	27	29.6
+Strand	Same strand as neighbour	12	27	44.4
+Strand	Opposite strand to neighbour	15	27	55.6
+Multi-mapper sensitivity	Fractional/unique total-count ratio > 4	5	27	18.5
+Multi-mapper sensitivity	Fractional/unique total-count ratio > 2	8	27	29.6

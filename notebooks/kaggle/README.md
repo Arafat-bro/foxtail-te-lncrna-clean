@@ -1,0 +1,149 @@
+# Foxtail TE-lncRNA full batch on Kaggle
+
+Run the full 24-sample batch on Kaggle instead of Colab. The notebook is
+`Foxtail_TE_lncRNA_Kaggle.ipynb` in this folder. It is adapted from the Colab
+notebook (`../colab/Foxtail_TE_lncRNA_Colab.ipynb`); the pilot already passed on
+Colab on 6 Dec 2026, so this notebook goes straight to the full batch.
+
+## Pilot results (Colab, 6 Dec 2026 — the reason this notebook exists)
+
+- Alignment 96.27%, 38,732 transcripts, CPC2 noncoding 8,176, FEELnc candidates 1,324.
+- **CPAT lncRNAs: 174** (28 with coding_prob < 0.364 + 146 with no ORF).
+- **TE-lncRNAs: 41** of 174 (>50% TE overlap), **21 fully TE-derived** (100%).
+- **Strandedness: UNSTRANDED** — the notebook uses `STRANDED=0` (not the old default 2).
+- **CPAT weakness (important):** the trained model separates weakly (best Youden
+  index 0.34; at the 0.364 cutoff, specificity 0.004; the noncoding control was
+  only 8/189 noncoding at 0.364, median coding_prob 0.67). CPAT is far stricter
+  than CPC2 here, so the 174 CPAT lncRNAs are a **conservative** set, **not** a
+  replacement for the broader 1,324 CPC2/FEELnc set. This notebook carries **both**
+  sets through TE overlap and counting, so the paper can report and compare both.
+
+## 1. First: make the CPAT model dataset (the only files Kaggle cannot fetch itself)
+
+Kaggle cannot mount Google Drive. The already-trained CPAT model files live on
+Google Drive in `foxtail_te/` — download them from Drive and upload them as a
+Kaggle dataset. The notebook looks for the dataset automatically.
+
+**Required files** (in the dataset):
+
+| File | Drive location | Size |
+|---|---|---|
+| `setaria_cpat_model.logit.RData` | `foxtail_te/pilot/` | ~3.6 MB |
+| `setaria_hexamer.tsv` | `foxtail_te/pilot/` | ~213 KB |
+
+**Optional files** (reference only; the notebook copies them if present):
+
+| File | Drive location | Why |
+|---|---|---|
+| `setaria_cpat_model.feature.xls` | `foxtail_te/pilot/` | model training record |
+| `refs/cds.fa` | `foxtail_te/refs/` | coding training set (35 MB, 28,319 CDS) |
+| `pilot/noncoding.fa` | `foxtail_te/pilot/` | noncoding training set (6,852 transcripts) |
+| `pilot/CPAT_PILOT_SUMMARY.txt` | `foxtail_te/pilot/` | pilot run record |
+
+How to make the dataset:
+
+1. On kaggle.com: **Datasets → New Dataset** → upload the files above → title it
+   e.g. `foxtail-cpat-model` → Create.
+2. In the notebook: **Add data** (right sidebar) → search `foxtail-cpat-model` →
+   add it. The notebook auto-detects it by looking for
+   `setaria_cpat_model.logit.RData` under `/kaggle/input/`.
+
+Everything else (genome, annotation, TE track, FASTQ files) is downloaded by the
+notebook from public URLs — no other upload is needed.
+
+If the CPAT model files are ever lost: they can be retrained from `refs/cds.fa` +
+`pilot/noncoding.fa` (both on Drive, and in this dataset if you included them).
+This notebook does **not** retrain; it reuses the pilot model.
+
+## 2. How to run
+
+1. On kaggle.com: **Code → New Notebook → Import notebook** and upload
+   `Foxtail_TE_lncRNA_Kaggle.ipynb` (or create a blank notebook and paste the
+   cells). Attach the `foxtail-cpat-model` dataset (Add data).
+2. Set the accelerator to **CPU** (right sidebar → Accelerator → CPU). This is a
+   CPU-only pipeline; GPU/TPU do not help.
+3. Make sure **Internet is ON** (right sidebar → Internet). The notebook downloads
+   the genome, annotation, TE track and all 24 FASTQ files from ENA/NCBI/NERSC.
+4. Run the cells in order. The batch-loop cell runs for hours (roughly 10–15 min
+   per sample on 4 cores, so about 4–6 hours plus downloads for 24 samples).
+   For a long run, use **Save & Run All** (commit) so it runs in the background
+   and the output is saved even if you close the tab.
+5. The notebook checkpoints after every sample (`progress.csv` in
+   `/kaggle/working`). If a session ends early, re-run the notebook in a new
+   session: samples with a saved GTF are re-aligned only if their BAM is missing;
+   assembly is not repeated.
+
+## 3. Kaggle limits (why the notebook is built this way)
+
+- **Session: at most 12 hours** (CPU). The full batch is designed to fit in one
+  session, with checkpoint/resume if it does not.
+- **`/kaggle/working`: at most 20 GB saved, roughly 500 files.** It is saved as
+  the notebook output. Only small results go here (GTFs, counts, results,
+  figures, logs) — about 2–3 GB total, well under the limit.
+- **Scratch (`/kaggle/temp`, `/tmp`): larger (roughly 60–150 GB total session
+  disk) but wiped when the session ends.** FASTQ, trimmed reads and BAMs live
+  here. All 24 FASTQ files together are 76.2 GB, so samples are processed one at
+  a time and FASTQ/trimmed reads are deleted as soon as a sample is done.
+- **BAMs are NOT saved.** 24 BAMs do not fit in the 20 GB `/kaggle/working`.
+  They stay in scratch for the featureCounts step in the same session and are
+  lost when the session ends. That is by design: the count matrix (not the BAMs)
+  is what the paper needs, and BAMs can be regenerated by re-running the batch
+  cell (only missing BAMs are rebuilt).
+- **Conda envs are rebuilt every session** (Miniforge + 4 envs in scratch, about
+  20–40 min). Do not put them in `/kaggle/working` — they have far too many
+  files for its ~500-file cap.
+
+## 4. What the notebook does (sections)
+
+- **0. Setup:** paths, finds the CPAT model in the attached dataset, clones the
+  repo, writes the 24-sample run table.
+- **1. Install tools:** Miniforge + 4 envs — `foxtail-core` (fastp, HISAT2,
+  samtools, StringTie, gffread, subread/featureCounts, bedtools, CPC2, PLEK),
+  `foxtail-feelnc` (FEELnc alone — its old stack conflicts with the core tools),
+  `foxtail-cpat` (CPAT 3.0.5), `foxtail-rstats` (R 4.3 + DESeq2).
+- **2. Reference:** NCBI Datasets genome GCF_000263155.2 + GFF→GTF; TE track
+  `te_phytozome.bed` (233,377 intervals) from the NERSC Phytozome mirror;
+  Phytozome gene GFF (Seita IDs) converted to a GTF for the final paper;
+  HISAT2 index.
+- **3. Full batch:** download → fastp → HISAT2 → StringTie, one sample at a
+  time, checkpointed. `STRANDED=0` (pilot evidence: unstranded).
+- **4. lncRNA classification with CPAT** (replaces FEELnc codpot, which ran
+  3 h 51 min on the pilot and never finished): CPC2 → FEELnc filter →
+  intersect (broader set, kept as `lncrna_cpc2_feelnc.gtf`) → CPAT with the
+  trained model, cutoff 0.364, no-ORF transcripts included (conservative set,
+  `lncrna.gtf`).
+- **TE overlap** on both sets; **featureCounts** (`-s 0`) on both TE-lncRNA
+  sets; **DESeq2** on the CPAT TE-lncRNA matrix (primary); **figures**.
+- **5. Summary** + `/kaggle/working` size check.
+
+## 5. Before the session ends — download the outputs
+
+Commit the notebook (**Save & Run All**) so `/kaggle/working` is saved as the
+output, and download the key files to your own computer: the count matrices
+(`counts/`), DESeq2 results (`results/deseq2/`), figures (`figures/`), and the
+lncRNA/TE GTFs (`lncrna/`, `te/`). The pilot summary and the model files are
+already on Google Drive; the Kaggle outputs are the full-batch results.
+
+## 6. Gaps and things to do by hand
+
+- **The CPAT model dataset must be made and attached by hand** (Section 1).
+  The notebook stops with a clear error if it is missing.
+- **The notebook has not been run on Kaggle.** It was built from the Colab
+  notebook and the pilot's actual commands and validated for syntax only
+  (nbformat + Python compile + bash syntax). First Kaggle run: watch the
+  environment solves (they are the slowest, most failure-prone part) and the
+  first 1–2 samples before leaving it to run.
+- **Annotation IDs:** results use NCBI gene IDs, not the paper's Seita IDs.
+  For the final paper, set `REFGTF` to the Phytozome GTF built in Section 2
+  before Section 3 (its chromosome names are already mapped to NCBI RefSeq
+  accessions). The pilot ran on the NCBI GTF.
+- **DESeq2 is run on the CPAT TE-lncRNA matrix only.** The broader-set matrix
+  (`counts/te_lncrna_cpc2feelnc_count_matrix.tsv`) is produced for comparison;
+  analyse it the same way if you want the broader set's DE results.
+- **Figures:** script 09 has TODO markers for figures needing inputs not yet
+  produced (gffcompare class codes are available; TE-family, cis-proximity and
+  enrichment figures need follow-up inputs). The figures that can be built now
+  are written to `figures/`.
+- **Kaggle weekly GPU/TPU quotas do not matter here** — this is a CPU notebook.
+  The 12-hour session limit is the binding constraint; if the batch does not
+  finish in one session, resume in a new one (Section 2, step 5).
